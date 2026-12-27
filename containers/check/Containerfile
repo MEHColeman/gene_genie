@@ -8,9 +8,11 @@
 # here at full versions. The first stage holds the compiler that builds them.
 #
 # This file must have no flag on a RUN or FROM, no ADD from a URL, and a full
-# version tag on its base image.
+# version tag on its base image. The base image is named by its digest
+# (ruby:3.4.13-slim-bookworm), and every gem with its version, dependencies
+# first. Change them together.
 
-FROM docker.io/library/ruby:3.4.13-slim-bookworm AS build
+FROM docker.io/library/ruby@sha256:1485de241ece6ca3bab3b2c89c5ada167037b49c2e0ffa69e444bd2edba9c97c AS build
 
 RUN set -eu; \
     apt-get update; \
@@ -37,12 +39,22 @@ RUN set -eu; \
     install -m 0755 just-x/just /usr/local/bin/just
 
 RUN set -eu; \
-    gem install --no-document rspec -v 3.13.2; \
-    gem install --no-document rubocop -v 1.88.2; \
-    gem install --no-document cucumber -v 10.2.0; \
+    gem install --no-document --ignore-dependencies \
+      ast:2.4.3 builder:3.3.0 cucumber-ci-environment:11.0.0 \
+      cucumber-messages:32.3.1 cucumber-gherkin:39.1.0 \
+      cucumber-tag-expressions:8.1.0 cucumber-core:16.2.0 \
+      cucumber-cucumber-expressions:19.0.1 cucumber-html-formatter:22.3.0 \
+      diff-lcs:1.6.2 mini_mime:1.1.5 multi_test:1.1.0 ffi:1.17.4 \
+      memoist3:1.0.0 sys-uname:1.5.1 cucumber:10.2.0 \
+      language_server-protocol:3.17.0.6 lint_roller:1.1.0 parallel:2.3.1 \
+      parser:3.3.14.0 prism:2.3.0 rainbow:3.1.1 regexp_parser:2.14.0 \
+      rspec-support:3.13.8 rspec-core:3.13.7 rspec-expectations:3.13.6 \
+      rspec-mocks:3.13.9 rspec:3.13.2 rubocop-ast:1.54.0 \
+      ruby-progressbar:1.13.0 unicode-emoji:4.3.0 \
+      unicode-display_width:3.3.0 rubocop:1.88.2; \
     rm -rf /usr/local/bundle/cache
 
-FROM docker.io/library/ruby:3.4.13-slim-bookworm
+FROM docker.io/library/ruby@sha256:1485de241ece6ca3bab3b2c89c5ada167037b49c2e0ffa69e444bd2edba9c97c
 
 # git: the document check asks it which paths are ignored.
 RUN set -eu; \
