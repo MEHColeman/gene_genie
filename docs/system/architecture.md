@@ -61,6 +61,20 @@ C4Component
 | `selector/`, `combiner/`, `mutator/` | Choosing parents, combining them, changing the child |
 | `listener/logging_listener.rb` | Writes pool figures to a logger after each generation |
 
+## Deployment view
+
+The gem has no server and no service.
+
+| Part | Where it is | What puts it there |
+|---|---|---|
+| The library | Inside the caller's own Ruby process | `require 'gene_genie'` |
+| The code of version 0.4.0 | GitHub, on the branch `master` | A merge |
+| Published versions, up to 0.1.1 | rubygems.org | The owner, by hand |
+| Tests on Ruby 3.1 to 3.4, and lint | GitHub Actions | A pull request, or a push to `master` |
+| `just check` | A container made from `containers/check/Containerfile` | A pushed commit |
+
+`docs/system/runbook.md` gives the steps to publish a version and to take one back.
+
 ## Data flow
 
 1. `Genie` wraps the fitness function in a `FitnessAdapter` and builds a `GenePool`.
