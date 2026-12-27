@@ -5,6 +5,8 @@ AllCops:
   Exclude:
     - 'examples/**/*'
     - 'vendor/**/*'
+    # Written by the shared project standard, in its own style.
+    - 'features/**/*'
 
 Style/Documentation:
   Enabled: false

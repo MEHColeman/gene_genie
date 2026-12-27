@@ -8,19 +8,20 @@ Hey, I wrote a genetic algorithm gem. Goals:
 * Be easy and intuitive to use
 * Be open to extension and experimentation
 
+**Stack:** Ruby 3.1 or later, a gem with no runtime dependencies.
+
 ## Installation
 
-Add this line to your application's Gemfile:
+This README describes version 0.4.0. rubygems.org holds versions up to 0.1.1,
+so `gem install gene_genie` gives an older library with a different interface.
 
-    gem 'gene_genie'
+For version 0.4.0, add this line to your application's Gemfile:
+
+    gem 'gene_genie', git: 'https://github.com/MEHColeman/gene_genie'
 
 And then execute:
 
     $ bundle
-
-Or install it yourself as:
-
-    $ gem install gene_genie
 
 ## Usage
 
@@ -112,6 +113,9 @@ result.elapsed      # seconds
 result.history      # per-generation best/average fitness, for plotting
 ~~~
 
+Conditions you give replace the default ones. A target that is never reached,
+given on its own, runs without end.
+
 You can also pass any object responding to `call(gene_pool)` as
 `termination:`, or compose the built-in criteria from
 `GeneGenie::Termination` with `|`.
@@ -122,7 +126,8 @@ for 15 generations (or after 100 generations, whichever comes first).
 ### Monitoring progress
 
 To monitor the optimisation as it happens, register a listener. Listeners
-are called after every generation with the underlying `GenePool`:
+are called after every generation with the underlying `GenePool`. Its fitness
+values are negated when you minimise:
 
 ~~~ruby
 genie.register_listener(proc do |pool|
