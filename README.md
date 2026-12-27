@@ -144,14 +144,15 @@ knapsack problem, and string evolution.
 you override any of them:
 
 ~~~ruby
+random = Random.new(42)
 genie = GeneGenie::Genie.new(
   template, evaluator,
   seed: 42,
   size: 100,                                                # population size
   elitism: 2,                                               # genes carried over unchanged
-  selector: GeneGenie::Selector::TournamentSelector.new,    # parent selection
-  combiner: GeneGenie::Combiner::UniformCombiner.new,       # crossover
-  mutator: GeneGenie::Mutator::SimpleGeneMutator.new(template, 0.02)
+  selector: GeneGenie::Selector::TournamentSelector.new(random:),  # parent selection
+  combiner: GeneGenie::Combiner::UniformCombiner.new(random:),     # crossover
+  mutator: GeneGenie::Mutator::SimpleGeneMutator.new(template, 0.02, random:)
 )
 ~~~
 
@@ -179,9 +180,9 @@ The components:
   `Mutator::SimpleGeneMutator` can move them anywhere in their range;
   `Mutator::NullMutator` does nothing.
 
-All stochastic components take a `random:` keyword - pass the same seeded
-`Random` instance to all of them for a reproducible run (or just use
-`Genie`'s `seed:`).
+All stochastic components take a `random:` keyword. `Genie`'s `seed:` reaches
+the components the library builds. Give a component you build yourself a
+seeded `Random` instance too, as above, or the run is not reproducible.
 
 `elitism` is the number of top genes carried into each new generation
 unchanged (default 1), guaranteeing the pool's best fitness never regresses.

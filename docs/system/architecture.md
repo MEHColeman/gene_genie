@@ -75,4 +75,5 @@ C4Component
 - `GenePool` always maximises. `FitnessAdapter` negates scores to minimise.
 - Inside the pool a template is an array of hashes. `Genie` wraps a single hash
   and unwraps it in what it returns.
-- Every random part takes a `Random` instance, so one seed drives them all.
+- Every random part takes a `Random` instance. The seed reaches the parts the
+  library builds. A part the caller builds needs its own seeded `Random`.

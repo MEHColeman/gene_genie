@@ -16,4 +16,4 @@ None.
 
 ## Non-functional
 
-- **REQ-N-1** (must) — Two runs with the same seed, template and fitness function give the same result. A stop on `max_time` depends on the clock, so it is outside this. Serves: GOAL-1. Verified by: AC-3
+- **REQ-N-1** (must) — Two runs with the same seed, template and fitness function give the same result when the library builds the selector, combiner and mutator. A part the caller builds takes no seed from `Genie`: it needs its own seeded `random:`. A stop on `max_time` depends on the clock, so it is outside this. Serves: GOAL-1. Verified by: AC-3

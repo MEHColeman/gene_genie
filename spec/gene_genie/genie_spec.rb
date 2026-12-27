@@ -82,7 +82,76 @@ module GeneGenie
                           elitism: 2)
 
         expect(genie.gene_pool.size).to eq 12
-        expect(genie.optimise(10)).to be(true).or be(false)
+      end
+
+      it 'breeds with the selector, combiner and mutator it is given' do
+        calls = []
+        selector = lambda do |pool|
+          calls << :selector
+          pool.genes.first(2)
+        end
+        combiner = lambda do |first, _second|
+          calls << :combiner
+          Gene.new(information: first.to_hashes.map(&:dup), fitness_evaluator: first.fitness_evaluator)
+        end
+        mutator = lambda do |information|
+          calls << :mutator
+          information
+        end
+
+        genie = Genie.new(sample_template, sample_fitness_evaluator, seed: 42, selector:, combiner:, mutator:)
+        genie.optimise(1)
+
+        expect(calls.uniq).to contain_exactly(:selector, :combiner, :mutator)
+      end
+
+      # How many gene objects of one generation are still there in the next.
+      def carried_over(genie)
+        before = genie.gene_pool.genes.dup
+        genie.optimise(1)
+        genie.gene_pool.genes.count { |gene| before.any? { |old| old.equal?(gene) } }
+      end
+
+      it 'carries one gene into the next generation by default' do
+        genie = Genie.new(sample_template, sample_fitness_evaluator, seed: 42, size: 12)
+
+        expect(carried_over(genie)).to eq 1
+      end
+
+      it 'carries as many genes as elitism says' do
+        genie = Genie.new(sample_template, sample_fitness_evaluator,
+                          seed: 42, size: 12, elitism: 3)
+
+        expect(carried_over(genie)).to eq 3
+      end
+
+      it 'carries every gene and breeds none when elitism reaches the pool size' do
+        genie = Genie.new(sample_template, sample_fitness_evaluator, seed: 42, size: 12, elitism: 20)
+
+        expect(carried_over(genie)).to eq 12
+        expect(genie.gene_pool.size).to eq 12
+      end
+
+      it 'takes the pool size from the template when none is given' do
+        recommended = TemplateEvaluator.new(sample_template).recommended_size
+
+        expect(recommended).not_to eq 10
+        expect(genie.gene_pool.size).to eq recommended
+      end
+
+      it 'repeats a run with its own parts when each has a seeded random' do
+        results = Array.new(2) do
+          random = Random.new(42)
+          template = { a: 1..1000, b: 1..1000 }
+          parts = { selector: Selector::TournamentSelector.new(random:),
+                    combiner: Combiner::UniformCombiner.new(random:),
+                    mutator: Mutator::SimpleGeneMutator.new(template, 0.2, random:) }
+          genie = Genie.new(template, seed: 42, size: 20, **parts) { |params| params[:a] - params[:b] }
+          result = genie.run(max_generations: 10)
+          [result.best, result.history.map(&:average_fitness)]
+        end
+
+        expect(results.first).to eq results.last
       end
     end
 
@@ -99,6 +168,32 @@ module GeneGenie
         expect(result.history.size).to eq 10
         expect(result.history.last.generation).to eq 10
         expect(result.history.last.best_fitness).to eq genie.best_fitness
+      end
+
+      # A fitness function that scores each new gene higher than the last one.
+      def ever_improving_genie
+        calls = 0
+        Genie.new(sample_template, seed: 42) { calls += 1 }
+      end
+
+      it 'stops after 100 generations when no condition is given' do
+        expect(ever_improving_genie.run.generations).to eq 100
+      end
+
+      it 'drops both default conditions when one is given' do
+        genie = Genie.new(sample_template, TailoredFitnessEvaluator.new(1), seed: 42)
+
+        expect(genie.run(max_generations: 120).generations).to eq 120
+      end
+
+      it 'stops after patience generations without improvement' do
+        genie = Genie.new(sample_template, TailoredFitnessEvaluator.new(1), seed: 42)
+
+        expect(genie.run(patience: 3).generations).to eq 3
+      end
+
+      it 'stops when max_time has passed' do
+        expect(genie.run(max_time: 0).generations).to eq 0
       end
 
       it 'stops when the target fitness is reached' do
@@ -130,6 +225,7 @@ module GeneGenie
         result = genie.run(max_generations: 5)
 
         expect(result.history.map(&:best_fitness).min).to be >= 0
+        expect(result.history.map(&:average_fitness).min).to be >= 0
       end
     end
 
@@ -184,6 +280,19 @@ module GeneGenie
 
         genie.register_listener(listener)
         genie.optimise(1)
+      end
+    end
+
+    describe 'a listener when minimising' do
+      it 'sees the negated fitness' do
+        genie = Genie.new({ a: -100..100 }, seed: 42, direction: :minimise) do |params|
+          (params[:a] - 7)**2
+        end
+        seen = []
+        genie.register_listener(->(pool) { seen << pool.best_ever.fitness })
+        genie.optimise(1)
+
+        expect(seen.first).to eq(-genie.best_fitness)
       end
     end
 
