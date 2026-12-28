@@ -1,6 +1,6 @@
 # Test results
 
-No test was run for this table. The check service has no result for commit `e1b46b3b2d109b7a0ded84151aaf799dd955ad9d`, the tip of `master` when this was written. So no entry says pass.
+No test was run for this table. The check service has no result for commit `fd37c76f492d6ab0f7e790d290fcf2b45e851d5b`, the tip of `master` when this was written. So no entry says pass.
 
 4 entries: 0 pass, 0 fail, 4 not run, and 0 with no automatic check. `bundle exec rspec` runs all of the named tests.
 
