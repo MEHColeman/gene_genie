@@ -23,4 +23,15 @@ RSpec.describe GeneGenie do
       expect(GeneGenie.const_get(old_name)).to be current
     end
   end
+
+  it 'marks each old name as deprecated' do
+    warned = Warning[:deprecated]
+    Warning[:deprecated] = true
+
+    %i[NullMutator SimpleGeneMutator NudgeMutator ProportionalSelector CoinFlipSelector].each do |old_name|
+      expect { GeneGenie.const_get(old_name) }.to output(/#{old_name} is deprecated/).to_stderr
+    end
+  ensure
+    Warning[:deprecated] = warned
+  end
 end

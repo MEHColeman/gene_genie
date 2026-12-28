@@ -1,0 +1,68 @@
+# gene_genie — the check image.
+#
+# The check service builds this file from each pushed head and runs
+# `just check` in the result, with no network. So everything the check needs is
+# installed here: Ruby, just, git, RSpec, RuboCop and Cucumber.
+#
+# Gemfile.lock is not committed, because this is a gem, so the gems are named
+# here at full versions. The first stage holds the compiler that builds them.
+#
+# This file must have no flag on a RUN or FROM, no ADD from a URL, and a full
+# version tag on its base image. The base image is named by its digest
+# (ruby:3.4.13-slim-bookworm), and every gem with its version, dependencies
+# first. Change them together.
+
+FROM docker.io/library/ruby@sha256:1485de241ece6ca3bab3b2c89c5ada167037b49c2e0ffa69e444bd2edba9c97c AS build
+
+RUN set -eu; \
+    apt-get update; \
+    apt-get install --no-install-recommends -y build-essential ca-certificates curl; \
+    rm -rf /var/lib/apt/lists/*
+
+# just 1.58.0, checked against a SHA-384 of each tarball written in this file.
+RUN set -eu; \
+    JUST_VERSION=1.58.0; \
+    case "$(uname -m)" in \
+      x86_64) just_arch=x86_64; \
+        just_sha384=3fb43bb190898bb07ecb0d326e80ac51c6e61c6bbf693f126d83d017d23ad04b439ea853e436ff5bde5531204f2aca25 ;; \
+      aarch64) just_arch=aarch64; \
+        just_sha384=c5fb6d5fdc16e1fbdd33e9f5b1312d45c2fbb976913d91370d153df64c6b01646bc573bbfdde5114a84d2ffc8c1a3852 ;; \
+      *) echo "check image: no just build for $(uname -m)" >&2; exit 1 ;; \
+    esac; \
+    just_tar="just-${JUST_VERSION}-${just_arch}-unknown-linux-musl.tar.gz"; \
+    cd /tmp; \
+    curl -fsSL --retry 3 -o "$just_tar" \
+      "https://github.com/casey/just/releases/download/${JUST_VERSION}/${just_tar}"; \
+    echo "${just_sha384}  ${just_tar}" | sha384sum -c -; \
+    mkdir just-x; \
+    tar -xzf "$just_tar" -C just-x; \
+    install -m 0755 just-x/just /usr/local/bin/just
+
+RUN set -eu; \
+    gem install --no-document --ignore-dependencies \
+      ast:2.4.3 builder:3.3.0 cucumber-ci-environment:11.0.0 \
+      cucumber-messages:32.3.1 cucumber-gherkin:39.1.0 \
+      cucumber-tag-expressions:8.1.0 cucumber-core:16.2.0 \
+      cucumber-cucumber-expressions:19.0.1 cucumber-html-formatter:22.3.0 \
+      diff-lcs:1.6.2 mini_mime:1.1.5 multi_test:1.1.0 ffi:1.17.4 \
+      memoist3:1.0.0 sys-uname:1.5.1 cucumber:10.2.0 \
+      language_server-protocol:3.17.0.6 lint_roller:1.1.0 parallel:2.3.1 \
+      parser:3.3.14.0 prism:2.3.0 rainbow:3.1.1 regexp_parser:2.14.0 \
+      rspec-support:3.13.8 rspec-core:3.13.7 rspec-expectations:3.13.6 \
+      rspec-mocks:3.13.9 rspec:3.13.2 rubocop-ast:1.54.0 \
+      ruby-progressbar:1.13.0 unicode-emoji:4.3.0 \
+      unicode-display_width:3.3.0 rubocop:1.88.2; \
+    rm -rf /usr/local/bundle/cache
+
+FROM docker.io/library/ruby@sha256:1485de241ece6ca3bab3b2c89c5ada167037b49c2e0ffa69e444bd2edba9c97c
+
+# git: the document check asks it which paths are ignored.
+RUN set -eu; \
+    apt-get update; \
+    apt-get install --no-install-recommends -y git; \
+    rm -rf /var/lib/apt/lists/*
+
+COPY --from=build /usr/local/bin/just /usr/local/bin/just
+COPY --from=build /usr/local/bundle /usr/local/bundle
+
+RUN chmod -R a+rX /usr/local/bundle

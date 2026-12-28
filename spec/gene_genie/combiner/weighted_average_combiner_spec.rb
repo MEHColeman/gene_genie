@@ -30,6 +30,14 @@ module GeneGenie
           expect(new_gene_hashes[1][:d]).to be_between(40, 60)
         end
 
+        it 'raises an error on choices that are not numbers' do
+          words = Array.new(2) do |index|
+            Gene.new(information: [{ a: %w[cat dog][index] }], fitness_evaluator: sample_fitness_evaluator)
+          end
+
+          expect { subject.call(*words) }.to raise_error NoMethodError
+        end
+
         it 'returns a Gene' do
           expect(subject.call(first_gene, second_gene)).to be_kind_of Gene
         end
