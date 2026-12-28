@@ -4,4 +4,6 @@
 - `architecture.md` — the parts, and how they fit together.
 - `context.md` — who it is for, and what limits it.
 - `actors.md` — the actors the use cases name.
-- `qualities.md` — requirements that bind the whole library.
+- `qualities.md` — the quality goals, the requirements that bind the whole library, and the accepted risks.
+- `business/` — why the project exists, for whom, and what it leaves out.
+- `runbook.md` — install, publish, take back and restore.

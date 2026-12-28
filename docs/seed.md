@@ -37,6 +37,10 @@ The repository is public.
 - `docs/system/context.md` — who it is for, and what limits it.
 - `docs/system/architecture.md` — the parts, and how they fit together.
 - `docs/system/actors.md` and `docs/system/qualities.md`.
+- `docs/system/business/` — why it exists, for whom, its scope and strategy.
+- `docs/system/runbook.md` — install, publish, take back and restore.
+- `docs/record/test-results.md` — the test that covers each acceptance entry.
+- `CHANGELOG.md` — what changed, by version.
 
 ## Conventions
 
@@ -53,3 +57,7 @@ The repository is public.
 | `UC`, `UC-S` | the `stories.md` of a feature | use cases and user stories |
 | `AC` | the `acceptance.md` of a feature | acceptance entries |
 | `DES` | the `design.md` of a feature | design decisions |
+| `DRV` | `docs/system/business/environment.md` | drivers, the reasons for the goals |
+| `STK` | `docs/system/business/stakeholders.md` | stakeholders |
+| `SCOPE` | `docs/system/business/scope.md` | what is in scope and what is out |
+| `STRAT` | `docs/system/business/strategy.md` | how each goal is reached |
